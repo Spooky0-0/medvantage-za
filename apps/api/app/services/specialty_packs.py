@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+from typing import Any
+
+ERP_MODULES: list[dict[str, Any]] = [
+    {
+        "key": "core_practice",
+        "name": "Core Practice OS",
+        "category": "Operations",
+        "description": "Multi-branch tenancy, SA Patient Master Index (MPI), RBAC, POPIA Audit & Smart Diary.",
+        "included_in": ["STARTER", "GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "sa_billing_rcm",
+        "name": "SA Coding, Billing & Dual-Ledger RCM",
+        "category": "Revenue",
+        "description": "ICD-10-ZA MIT scrubbing, RPL/SADA/SAOA tariffs, SA modifiers, NAPPI pricing & SARS tax invoices.",
+        "included_in": ["STARTER", "GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "edi_switching",
+        "name": "Pluggable EDI Switch Gateway",
+        "category": "Revenue",
+        "description": "Real-time MBV eligibility, RTCC claims & eRA auto-reconciliation (Simulator, Healthbridge, Mediswitch, MediKredit).",
+        "included_in": ["GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "clinical_emr",
+        "name": "Modular Clinical EMR & Specialty Packs",
+        "category": "Clinical",
+        "description": "Append-only signed SOAP notes, vitals, e-Scripts, HPCSA sick notes & niche clinical widgets.",
+        "included_in": ["STARTER", "GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "revenue_intelligence",
+        "name": "Practice Intelligence & Leakage Engine",
+        "category": "Intelligence",
+        "description": "Executive BI dashboard, 12-rule deterministic revenue leakage auditor, claims & debtor intelligence.",
+        "included_in": ["GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "ai_practice_auditor",
+        "name": "AI Practice Auditor (POPIA-Safe)",
+        "category": "Intelligence",
+        "description": "Deterministic financial anomaly detection, daily/weekly/monthly management briefings & prioritised action lists.",
+        "included_in": ["ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "capacity_analytics",
+        "name": "Appointment & Capacity Intelligence",
+        "category": "Operations",
+        "description": "No-show loss tracking, room/provider utilisation heatmaps, revenue/consult hour & demand forecasting.",
+        "included_in": ["GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "inventory_costing",
+        "name": "Inventory, Dispensary & Procedure Costing",
+        "category": "ERP",
+        "description": "NAPPI batches/expiry wastage in ZAR, S5/S6 register, supplier comparisons & true procedure profitability.",
+        "included_in": ["GROWTH", "ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "profitability_finance",
+        "name": "Practice Profitability, Cash Flow & Accounting",
+        "category": "ERP",
+        "description": "Gross/Net operating profit, break-even, budget vs actual, cash flow forecast, locum splits & Xero/Sage export.",
+        "included_in": ["ENTERPRISE_INTELLIGENCE"],
+    },
+    {
+        "key": "standalone_ingestion",
+        "name": "Standalone CSV/Excel Mapping & Bureau Edition",
+        "category": "Enterprise",
+        "description": "Ingest external PMS exports with configurable column mapping, duplicate detection & multi-practice bureau mode.",
+        "included_in": ["ENTERPRISE_INTELLIGENCE"],
+    },
+]
+
+
+SPECIALTY_PACKS: dict[str, dict[str, Any]] = {
+    "gp_primary": {
+        "code": "gp_primary",
+        "name": "General Practice (Primary Care)",
+        "bhf_disciplines": ["014", "015"],
+        "tariff_schedule": "RPL_SAMA",
+        "clinical_widget": "gp_soap_chronic",
+        "description": "Comprehensive GP SOAP, vitals, chronic CDL tracking, immunisations, sick notes & e-Scripts.",
+        "default_slot_minutes": 20,
+        "validation_rules": ["icd10_required", "external_cause_for_injury"],
+        "starter_tariffs": ["0190", "0191", "0192", "0206"],
+    },
+    "gp_dispensing": {
+        "code": "gp_dispensing",
+        "name": "Dispensing GP & Primary Pharmacy",
+        "bhf_disciplines": ["014", "015"],
+        "tariff_schedule": "RPL_SAMA",
+        "clinical_widget": "gp_dispensing",
+        "description": "SEP + SA regulated dispensing fee calculator, NAPPI stock auto-deduction & S5/S6 register.",
+        "default_slot_minutes": 20,
+        "validation_rules": ["icd10_required", "dispensing_licence_required", "nappi_required"],
+        "starter_tariffs": ["0190", "0191"],
+    },
+    "dental_sada": {
+        "code": "dental_sada",
+        "name": "Dental & Maxillofacial Studio",
+        "bhf_disciplines": ["054", "062", "064"],
+        "tariff_schedule": "SADA",
+        "clinical_widget": "dental_odontogram",
+        "description": "Interactive FDI Odontogram tooth/surface charting, SADA 4-digit codes, dental lab cases & quotes.",
+        "default_slot_minutes": 30,
+        "validation_rules": ["icd10_required", "tooth_surface_required_for_restorative"],
+        "starter_tariffs": ["8101", "8104", "8159", "8341", "8342", "8401"],
+    },
+    "optometry_saoa": {
+        "code": "optometry_saoa",
+        "name": "Optometry & Optical Retail",
+        "bhf_disciplines": ["070"],
+        "tariff_schedule": "SAOA",
+        "clinical_widget": "optometry_refraction",
+        "description": "OD/OS Sphere-Cylinder-Axis refraction grid, visual acuity, SAOA tariffs & frame/lens optical orders.",
+        "default_slot_minutes": 30,
+        "validation_rules": ["icd10_required"],
+        "starter_tariffs": ["11001", "11201", "11305"],
+    },
+    "specialist_consult": {
+        "code": "specialist_consult",
+        "name": "Medical Specialists (Paeds, Cardio, Derm, Gynae)",
+        "bhf_disciplines": ["016", "018", "021", "032", "012"],
+        "tariff_schedule": "RPL_SAMA",
+        "clinical_widget": "specialist_referral",
+        "description": "Referring GP PCNS tracking, specialist exam templates, hospital rounds & PMB/CDL motivations.",
+        "default_slot_minutes": 30,
+        "validation_rules": ["icd10_required", "referring_pcns_recommended"],
+        "starter_tariffs": ["0190S", "0192S", "1232"],
+    },
+    "surgery_anaesthetics": {
+        "code": "surgery_anaesthetics",
+        "name": "Surgeons & Anaesthetists",
+        "bhf_disciplines": ["010", "028", "042", "044"],
+        "tariff_schedule": "ANAESTH",
+        "clinical_widget": "anaesthetic_timer",
+        "description": "Anaesthetic time-unit & ASA/BMI modifier calculator (0023/0036), theatre lists & pre-auth tracking.",
+        "default_slot_minutes": 60,
+        "validation_rules": ["icd10_required", "time_units_required", "pre_auth_recommended"],
+        "starter_tariffs": ["0023", "0036", "0011"],
+    },
+    "allied_rehab": {
+        "code": "allied_rehab",
+        "name": "Allied Health (Physio, Biokinetics, OT, Podiatry)",
+        "bhf_disciplines": ["072", "091", "066", "068"],
+        "tariff_schedule": "SASP",
+        "clinical_widget": "allied_body_map",
+        "description": "Interactive body pain/ROM tracker, rehab exercise plans, scheme session caps & COIDA/RAF rehab.",
+        "default_slot_minutes": 45,
+        "validation_rules": ["icd10_required"],
+        "starter_tariffs": ["72701", "72501", "72301"],
+    },
+    "mental_health": {
+        "code": "mental_health",
+        "name": "Mental Health (Psychology & Psychiatry)",
+        "bhf_disciplines": ["086", "022", "089"],
+        "tariff_schedule": "RPL_SAMA",
+        "clinical_widget": "mental_health_locked",
+        "description": "Double-locked psychotherapy notes, PMB 15-session tracker & telehealth session billing.",
+        "default_slot_minutes": 50,
+        "validation_rules": ["icd10_required", "double_lock_privacy"],
+        "starter_tariffs": ["86205", "86208"],
+    },
+    "occupational_health": {
+        "code": "occupational_health",
+        "name": "Occupational Health & Corporate Clinics",
+        "bhf_disciplines": ["014", "090"],
+        "tariff_schedule": "COIDA",
+        "clinical_widget": "occ_health_cof",
+        "description": "Certificate of Fitness (CoF), audiometry/spirometry, COIDA W.Cl.4/5 & B2B corporate billing.",
+        "default_slot_minutes": 30,
+        "validation_rules": ["employer_account_recommended"],
+        "starter_tariffs": ["0190", "0191"],
+    },
+    "day_clinic_aesthetics": {
+        "code": "day_clinic_aesthetics",
+        "name": "Day Hospitals, Aesthetics & Wound Care",
+        "bhf_disciplines": ["058", "076", "088"],
+        "tariff_schedule": "RPL_SAMA",
+        "clinical_widget": "aesthetics_procedure",
+        "description": "Theatre/facility per-minute billing, high-value consumable BOM costing & procedure margin tracking.",
+        "default_slot_minutes": 45,
+        "validation_rules": ["consumable_lot_tracking"],
+        "starter_tariffs": ["58001", "0206"],
+    },
+}
+
+
+def list_all_modules() -> list[dict[str, Any]]:
+    return ERP_MODULES
+
+
+def list_all_specialty_packs() -> list[dict[str, Any]]:
+    return list(SPECIALTY_PACKS.values())
